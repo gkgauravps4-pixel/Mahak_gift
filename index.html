@@ -1,355 +1,86 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Happy Birthday Mahak</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: Georgia, serif; background: radial-gradient(circle at 25% 15%, #8a1b5c, #3a0a2a 55%, #14030f); background-attachment: fixed; color: #fff; min-height: 100vh; overflow-x: hidden; text-align: center; }
-  .screen { display: none; min-height: 100vh; padding: 36px 18px; position: relative; z-index: 3; flex-direction: column; align-items: center; justify-content: center; }
-  .screen.active { display: flex; animation: fadeIn 1.1s; }
-  @keyframes fadeIn { from { opacity: 0; transform: scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-
-  #bgwords { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-  .bgw { position: absolute; white-space: nowrap; font-weight: bold; font-style: italic; color: rgba(255,182,217,.085); animation: drift linear infinite; }
-  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50vw); } }
-  .star { position: fixed; width: 4px; height: 4px; background: #ffd6e7; border-radius: 50%; z-index: 1; animation: twinkle 2.6s infinite; pointer-events: none; }
-  @keyframes twinkle { 0%,100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.9); } }
-  #floaters { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
-  .floater { position: absolute; bottom: -60px; animation: floatUp linear forwards; }
-  @keyframes floatUp { 0% { transform: translateY(0) translateX(0) rotate(0); opacity: 0; } 10% { opacity: .95; } 50% { transform: translateY(-60vh) translateX(34px) rotate(180deg); } 100% { transform: translateY(-115vh) translateX(-34px) rotate(360deg); opacity: 0; } }
-  #fw { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
-
-  h1 { font-size: 2.7rem; margin-bottom: 14px; color: #ffd6e7; animation: glow 2.4s infinite; }
-  @keyframes glow { 0%,100% { text-shadow: 0 0 14px #ff4d94; } 50% { text-shadow: 0 0 36px #ff80b5, 0 0 56px #ff4d94; } }
-  p { font-size: 1.35rem; line-height: 1.8; max-width: 580px; margin: 10px auto; color: #fff0f6; }
-  button { margin-top: 26px; padding: 15px 40px; font-size: 1.2rem; border: none; border-radius: 40px; background: linear-gradient(135deg, #ff4d94, #ff8fb8); color: #fff; cursor: pointer; box-shadow: 0 6px 26px rgba(255,77,148,.6); font-family: inherit; animation: pulse 1.8s infinite; }
-  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
-  button:active { transform: scale(.95); }
-
-  .card { background: rgba(255,255,255,.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,182,217,.35); border-radius: 20px; padding: 18px 24px; max-width: 620px; margin: 10px auto; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
-  .intro { padding: 34px 30px; }
-
-  #mosaicCanvas { max-width: 92vw; max-height: 64vh; border-radius: 14px; box-shadow: 0 0 55px rgba(255,77,148,.75); }
-  #mosaicNote { margin-top: 14px; font-size: 1.1rem; color: #ffc2dc; letter-spacing: 2px; }
-  #bigPhoto { max-width: 86vw; max-height: 48vh; border-radius: 22px; border: 6px solid #fff; box-shadow: 0 0 60px rgba(255,77,148,.85); opacity: 0; transform: scale(.15) rotate(-10deg); transition: all 1.5s cubic-bezier(.2,1.4,.4,1); }
-  #bigPhoto.show { opacity: 1; transform: scale(1) rotate(0); animation: bob 4s 1.6s infinite ease-in-out; }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  #bdayText { opacity: 0; transition: opacity 1.6s; margin-top: 22px; }
-  #bdayText.show { opacity: 1; }
-  .letters span { display: inline-block; opacity: 0; transform: translateY(40px) scale(.4); animation: pop .7s forwards; }
-  @keyframes pop { to { opacity: 1; transform: none; } }
-
-  #gift { font-size: 8.5rem; cursor: pointer; animation: bounce 1.2s infinite; filter: drop-shadow(0 0 26px #ff4d94); }
-  #gift.shake { animation: shake .6s; }
-  @keyframes bounce { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(4deg); } }
-  @keyframes shake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg) scale(1.2); } 40% { transform: rotate(14deg) scale(1.3); } 60% { transform: rotate(-10deg) scale(1.4); } 80% { transform: rotate(10deg) scale(1.5); } }
-
-  .gallery { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 24px 0; }
-  .gallery img { width: 165px; height: 165px; object-fit: cover; border-radius: 16px; border: 4px solid #fff; box-shadow: 0 6px 24px rgba(0,0,0,.5); opacity: 0; transform: scale(.3) rotate(20deg); transition: all .9s cubic-bezier(.2,1.4,.4,1); }
-  .gallery img.show { opacity: 1; }
-  .gallery img:nth-child(odd).show { transform: rotate(-4deg) scale(1); }
-  .gallery img:nth-child(even).show { transform: rotate(4deg) scale(1); }
-  .gallery img.show:hover { transform: scale(1.15) rotate(0); z-index: 5; }
-
-  .msg { opacity: 0; transform: translateY(26px); transition: all 1.1s; }
-  .msg.show { opacity: 1; transform: translateY(0); }
-  .date { font-size: 1.5rem; color: #ffd6e7; }
-  .counter { font-size: 2.6rem; color: #ff8fb8; text-shadow: 0 0 18px #ff4d94; display: block; margin: 4px 0; }
-  .big { font-size: 1.55rem; color: #ffd6e7; font-style: italic; }
-
-  .confetti { position: fixed; top: -20px; font-size: 24px; z-index: 6; pointer-events: none; animation: fall linear forwards; }
-  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
-  .balloon { position: fixed; bottom: -80px; font-size: 54px; z-index: 5; pointer-events: none; animation: rise linear forwards; }
-  @keyframes rise { to { transform: translateY(-120vh) translateX(40px); } }
-  #musicBtn { position: fixed; top: 14px; right: 14px; z-index: 10; padding: 8px 14px; font-size: 1rem; margin: 0; display: none; animation: none; }
-  #songWarn { position: fixed; bottom: 12px; left: 0; right: 0; z-index: 10; font-size: .95rem; color: #ffb3d1; display: none; }
+  .screen.active { animation: reveal 1.3s ease both; }
+  @keyframes reveal { from { clip-path: circle(0% at 50% 50%); filter: brightness(3); } to { clip-path: circle(150% at 50% 50%); filter: none; } }
+  .gallery img.show { animation: flip 1.2s ease both; }
+  @keyframes flip { from { opacity: 0; transform: perspective(600px) rotateY(180deg) scale(.2); } }
+  #floatArea { position: relative; width: min(92vw, 520px); height: 64vh; }
+  .fp { position: absolute; width: 34%; aspect-ratio: 1; object-fit: cover; border: 4px solid #fff; border-radius: 18px; box-shadow: 0 0 30px #ff4d94; cursor: pointer; animation: hover 5s ease-in-out infinite alternate; transition: scale .4s; }
+  .fp.zoom { scale: 1.8; z-index: 9; }
+  @keyframes hover { from { transform: translate(-8px,-12px) rotate(-7deg); } to { transform: translate(10px,14px) rotate(7deg); } }
+  #typed { min-height: 220px; font-style: italic; white-space: pre-line; }
 </style>
-</head>
-<body>
 
-<div id="bgwords"></div>
-<div id="floaters"></div>
-<canvas id="fw"></canvas>
-<audio id="song" src="song.mp3" loop preload="auto"></audio>
-<button id="musicBtn" onclick="toggleMusic()">🎵</button>
-<div id="songWarn">Tap 🎵 at the top to play the song</div>
+<div class="screen" id="s6">
+  <h1>A Little Secret ♟️</h1>
+  <div class="card"><p id="typed"></p></div>
+  <button onclick="floating()">See your magic ✨</button>
+</div>
 
-<div class="screen active" id="s1">
-  <div class="card intro">
-    <h1>Hey Mahak 💖</h1>
-    <p>Your best friend made something special, just for you.</p>
-    <p style="font-size:1rem;color:#ffc2dc">Turn your sound on 🔊</p>
-    <button onclick="begin()">Tap to open 🎁</button>
+<div class="screen" id="s7">
+  <h1>So Many Sides Of You 💕</h1>
+  <div id="floatArea"></div>
+  <button onclick="go('s8'); show(10); balloons(); confetti();">One last thing 💝</button>
+</div>
+
+<div class="screen" id="s8">
+  <div class="card">
+    <h1>Happy Birthday, Mahak 👑</h1>
+    <p>Thank you for your time. Thank you for always being there. Thank you for everything.</p>
+    <p>Forever your best friend,<br>Gaurav 💖</p>
   </div>
-</div>
-
-<div class="screen" id="s2">
-  <canvas id="mosaicCanvas"></canvas>
-  <div id="mosaicNote">building something special...</div>
-</div>
-
-<div class="screen" id="s3">
-  <img id="bigPhoto" alt="Mahak">
-  <div id="bdayText">
-    <h1 class="letters" id="bdayTitle"></h1>
-    <div class="card"><p>Today the whole world got a little brighter, because you were born. I hope this day feels as special as you make everyone around you feel.</p></div>
-    <button onclick="go('s4')">There's more... 💌</button>
-  </div>
-</div>
-
-<div class="screen" id="s4">
-  <p>One more thing for you, my best friend...</p>
-  <div id="gift" onclick="openGift()">🎁</div>
-  <p>Tap the gift</p>
-</div>
-
-<div class="screen" id="s5">
-  <h1>To My Best Friend 🌹</h1>
-  <div class="gallery">
-    <img data-src="photo1.jpg" alt="">
-    <img data-src="photo2.jpg" alt="">
-    <img data-src="photo3.jpg" alt="">
-    <img data-src="photo4.jpg" alt="">
-  </div>
-  <div class="card msg date">It all began on 12 November 2026, the day we first talked. 💫<span class="counter" id="days"></span><span id="daysLabel" style="font-size:1.1rem"></span></div>
-  <div class="card msg"><p>Some people walk into your life and quietly become your whole world. That's you, Mahak.</p></div>
-  <div class="card msg"><p>Your smile fixes my worst days. Your crazy talks are my favourite part of every day.</p></div>
-  <div class="card msg"><p>You are not just my best friend. You are my safe place, my happiness, and my peace.</p></div>
-  <div class="card msg"><p>I'm so thankful the universe made our paths cross. Please never change. 🌸</p></div>
-  <div class="card msg big"><p class="big">May every wish you make today come true, and may you always smile like this.</p></div>
-  <p class="msg big" style="margin-top:22px;">Forever your best friend,<br>Gaurav 💖</p>
 </div>
 
 <script>
-  const song = document.getElementById('song');
-  const musicBtn = document.getElementById('musicBtn');
-  const warn = document.getElementById('songWarn');
-  let mainSrc = 'main.jpg';
-
-  function go(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-  }
-  function toggleMusic() {
-    if (song.paused) { song.play().then(() => { warn.style.display = 'none'; }).catch(() => {}); musicBtn.textContent = '🎵'; }
-    else { song.pause(); musicBtn.textContent = '🔇'; }
-  }
-
-  // background words
-  const bg = document.getElementById('bgwords');
-  for (let i = 0; i < 9; i++) {
-    const w = document.createElement('div');
-    w.className = 'bgw';
-    w.textContent = 'Best Friend ♥ Best Friend ♥ Best Friend ♥ Best Friend ♥ Best Friend ♥ Best Friend ♥ ';
-    w.style.top = (i * 11 - 2) + 'vh';
-    w.style.fontSize = (46 + (i % 3) * 14) + 'px';
-    w.style.animationDuration = (50 + i * 6) + 's';
-    w.style.animationDirection = i % 2 ? 'reverse' : 'normal';
-    bg.appendChild(w);
-  }
-  for (let i = 0; i < 45; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    s.style.left = Math.random() * 100 + 'vw';
-    s.style.top = Math.random() * 100 + 'vh';
-    s.style.animationDelay = Math.random() * 3 + 's';
-    document.body.appendChild(s);
-  }
-
-  // floating roses and hearts
-  const emojis = ['🌹','💖','❤️','🌸','💗','🌷','💕','✨'];
-  function spawn() {
-    const el = document.createElement('div');
-    el.className = 'floater';
-    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    el.style.left = Math.random() * 100 + 'vw';
-    el.style.fontSize = (18 + Math.random() * 32) + 'px';
-    el.style.animationDuration = (7 + Math.random() * 7) + 's';
-    document.getElementById('floaters').appendChild(el);
-    setTimeout(() => el.remove(), 15000);
-  }
-  setInterval(spawn, 300);
-
-  // fireworks
-  const fw = document.getElementById('fw');
-  const fx = fw.getContext('2d');
-  let sparks = [];
-  function sizeFw() { fw.width = window.innerWidth; fw.height = window.innerHeight; }
-  sizeFw(); window.addEventListener('resize', sizeFw);
-  function burst(x, y) {
-    const hue = Math.random() * 360;
-    for (let i = 0; i < 80; i++) {
-      const a = Math.random() * Math.PI * 2, s = Math.random() * 5 + 1;
-      sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 60 + Math.random() * 30, h: hue + Math.random() * 40 });
-    }
-  }
-  function loopFw() {
-    fx.globalCompositeOperation = 'destination-out';
-    fx.fillStyle = 'rgba(0,0,0,.18)';
-    fx.fillRect(0, 0, fw.width, fw.height);
-    fx.globalCompositeOperation = 'lighter';
-    sparks = sparks.filter(p => p.life > 0);
-    sparks.forEach(p => {
-      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.99; p.life--;
-      fx.fillStyle = `hsl(${p.h},100%,65%)`;
-      fx.beginPath(); fx.arc(p.x, p.y, 2.2, 0, 7); fx.fill();
-    });
-    requestAnimationFrame(loopFw);
-  }
-  loopFw();
-  function show(n) {
-    for (let i = 0; i < n; i++) {
-      setTimeout(() => burst(Math.random() * fw.width, Math.random() * fw.height * 0.6 + 40), i * 350);
-    }
-  }
-
-  function balloons() {
-    const b = ['🎈','🎈','🎈','💗','🎀'];
-    for (let i = 0; i < 14; i++) {
-      setTimeout(() => {
-        const e = document.createElement('div');
-        e.className = 'balloon';
-        e.textContent = b[Math.floor(Math.random() * b.length)];
-        e.style.left = Math.random() * 92 + 'vw';
-        e.style.animationDuration = (6 + Math.random() * 5) + 's';
-        document.body.appendChild(e);
-        setTimeout(() => e.remove(), 12000);
-      }, i * 400);
-    }
-  }
-  function confetti() {
-    const bits = ['🎉','🎊','✨','💖','🌹'];
-    for (let i = 0; i < 50; i++) {
-      setTimeout(() => {
-        const e = document.createElement('div');
-        e.className = 'confetti';
-        e.textContent = bits[Math.floor(Math.random() * bits.length)];
-        e.style.left = Math.random() * 100 + 'vw';
-        e.style.animationDuration = (3 + Math.random() * 3) + 's';
-        document.body.appendChild(e);
-        setTimeout(() => e.remove(), 6500);
-      }, i * 80);
-    }
-  }
-
-  // auto-crop white borders off screenshots
-  function trim(src, cb) {
+  // straighten the main photo (turn it left)
+  window.addEventListener('load', () => {
     const i = new Image();
     i.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = i.width; c.height = i.height;
-        const x = c.getContext('2d');
-        x.drawImage(i, 0, 0);
-        const d = x.getImageData(0, 0, c.width, c.height).data;
-        let t = c.height, b = 0, l = c.width, r = 0;
-        for (let y = 0; y < c.height; y += 2) {
-          for (let xx = 0; xx < c.width; xx += 2) {
-            const k = (y * c.width + xx) * 4;
-            if (d[k] < 240 || d[k+1] < 240 || d[k+2] < 240) {
-              if (y < t) t = y; if (y > b) b = y;
-              if (xx < l) l = xx; if (xx > r) r = xx;
-            }
-          }
-        }
-        if (r <= l || b <= t) { cb(src); return; }
-        const w = r - l + 2, h = b - t + 2;
-        const o = document.createElement('canvas');
-        o.width = w; o.height = h;
-        o.getContext('2d').drawImage(c, l, t, w, h, 0, 0, w, h);
-        cb(o.toDataURL('image/jpeg', 0.95));
-      } catch (e) { cb(src); }
+      const c = document.createElement('canvas');
+      c.width = i.height; c.height = i.width;
+      const x = c.getContext('2d');
+      x.translate(0, c.height);
+      x.rotate(-Math.PI / 2);
+      x.drawImage(i, 0, 0);
+      mainSrc = c.toDataURL('image/jpeg', 0.95);
+      document.getElementById('bigPhoto').src = mainSrc;
     };
-    i.onerror = () => cb(src);
-    i.src = src;
-  }
-  trim('main.jpg', u => { mainSrc = u; document.getElementById('bigPhoto').src = u; });
-  document.querySelectorAll('.gallery img').forEach(im => { trim(im.dataset.src, u => { im.src = u; }); });
+    i.src = mainSrc;
+  });
 
-  function begin() {
-    musicBtn.style.display = 'block';
-    song.currentTime = 0;
-    song.play().catch(() => { warn.style.display = 'block'; });
-    song.addEventListener('error', () => { warn.textContent = 'Song file not found: check it is named song.mp3'; warn.style.display = 'block'; });
-    go('s2');
-    buildMosaic();
-  }
+  // button on the best friend page
+  const next = document.createElement('button');
+  next.className = 'msg';
+  next.textContent = 'Wait, there is more ♟️';
+  next.onclick = () => {
+    go('s6');
+    const text = [...'I am your chess teacher, lady ♟️\n\nYou are the sweetest soul I ever met.\nThank you for your time.\nYou are always available for me.\nThank you for everything. 🌸'];
+    const el = document.getElementById('typed');
+    let n = 0;
+    el.textContent = '';
+    const t = setInterval(() => {
+      el.textContent += text[n++];
+      if (n >= text.length) clearInterval(t);
+    }, 55);
+  };
+  document.getElementById('s5').appendChild(next);
 
-  function buildMosaic() {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.getElementById('mosaicCanvas');
-      const ctx = canvas.getContext('2d');
-      const maxW = Math.min(window.innerWidth * 0.9, 420);
-      const scale = maxW / img.width;
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const tile = 12;
-      const cols = Math.ceil(canvas.width / tile);
-      const rows = Math.ceil(canvas.height / tile);
-      const tmp = document.createElement('canvas');
-      tmp.width = cols; tmp.height = rows;
-      const tctx = tmp.getContext('2d');
-      tctx.drawImage(img, 0, 0, cols, rows);
-      const data = tctx.getImageData(0, 0, cols, rows).data;
-      const bricks = [];
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4;
-          bricks.push({ x, y, c: `rgb(${data[i]},${data[i+1]},${data[i+2]})` });
-        }
-      }
-      bricks.sort(() => Math.random() - 0.5);
-      let n = 0;
-      const perFrame = Math.max(4, Math.floor(bricks.length / 140));
-      const note = document.getElementById('mosaicNote');
-      function draw() {
-        for (let k = 0; k < perFrame && n < bricks.length; k++, n++) {
-          const b = bricks[n];
-          ctx.fillStyle = b.c;
-          ctx.fillRect(b.x * tile, b.y * tile, tile - 1, tile - 1);
-        }
-        note.textContent = 'building something special... ' + Math.round(n / bricks.length * 100) + '%';
-        if (n < bricks.length) requestAnimationFrame(draw);
-        else setTimeout(showBigPhoto, 1200);
-      }
-      draw();
-    };
-    img.src = mainSrc;
-  }
-
-  function showBigPhoto() {
-    go('s3');
-    const t = document.getElementById('bdayTitle');
-    t.innerHTML = '';
-    [...'Happy Birthday, Mahak! 🎂'].forEach((ch, i) => {
-      const s = document.createElement('span');
-      s.textContent = ch === ' ' ? '\u00A0' : ch;
-      s.style.animationDelay = (1.6 + i * 0.07) + 's';
-      t.appendChild(s);
+  // floating photos page
+  function floating() {
+    go('s7');
+    const area = document.getElementById('floatArea');
+    area.innerHTML = '';
+    const pics = [mainSrc, ...[...document.querySelectorAll('.gallery img')].map(p => p.src)];
+    const spots = [[3,2],[60,0],[32,33],[2,65],[62,62]];
+    pics.forEach((src, k) => {
+      const p = document.createElement('img');
+      p.className = 'fp';
+      p.src = src;
+      p.style.left = spots[k][0] + '%';
+      p.style.top = spots[k][1] + '%';
+      p.style.animationDelay = -k + 's';
+      p.onclick = () => p.classList.toggle('zoom');
+      area.appendChild(p);
     });
-    setTimeout(() => document.getElementById('bigPhoto').classList.add('show'), 100);
-    setTimeout(() => document.getElementById('bdayText').classList.add('show'), 1400);
-    show(7); balloons(); confetti();
-  }
-
-  function openGift() {
-    const g = document.getElementById('gift');
-    g.classList.add('shake');
-    setTimeout(() => {
-      go('s5');
-      show(9); confetti();
-      const d = Math.floor((Date.now() - new Date('2026-11-12T00:00:00')) / 86400000);
-      if (d > 0) {
-        document.getElementById('days').textContent = d;
-        document.getElementById('daysLabel').textContent = 'days of us talking, and counting 💕';
-      }
-      document.querySelectorAll('.gallery img').forEach((im, i) => { setTimeout(() => im.classList.add('show'), 400 + i * 500); });
-      document.querySelectorAll('#s5 .msg').forEach((m, i) => { setTimeout(() => m.classList.add('show'), 2600 + i * 1800); });
-    }, 700);
+    show(5);
   }
 </script>
-</body>
-</html>
