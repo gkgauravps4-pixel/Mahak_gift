@@ -351,5 +351,90 @@
     }, 700);
   }
 </script>
-</body>
+<style>
+  .screen.active { animation: reveal 1.3s ease both; }
+  @keyframes reveal { from { clip-path: circle(0% at 50% 50%); filter: brightness(3); } to { clip-path: circle(150% at 50% 50%); filter: none; } }
+  .gallery img.show { animation: flip 1.2s ease both; }
+  @keyframes flip { from { opacity: 0; transform: perspective(600px) rotateY(180deg) scale(.2); } }
+  #floatArea { position: relative; width: min(92vw, 520px); height: 64vh; }
+  .fp { position: absolute; width: 34%; aspect-ratio: 1; object-fit: cover; border: 4px solid #fff; border-radius: 18px; box-shadow: 0 0 30px #ff4d94; cursor: pointer; animation: hover 5s ease-in-out infinite alternate; transition: scale .4s; }
+  .fp.zoom { scale: 1.8; z-index: 9; }
+  @keyframes hover { from { transform: translate(-8px,-12px) rotate(-7deg); } to { transform: translate(10px,14px) rotate(7deg); } }
+  #typed { min-height: 220px; font-style: italic; white-space: pre-line; }
+</style>
+
+<div class="screen" id="s6">
+  <h1>A Little Secret ♟️</h1>
+  <div class="card"><p id="typed"></p></div>
+  <button onclick="floating()">See your magic ✨</button>
+</div>
+
+<div class="screen" id="s7">
+  <h1>So Many Sides Of You 💕</h1>
+  <div id="floatArea"></div>
+  <button onclick="go('s8'); show(10); balloons(); confetti();">One last thing 💝</button>
+</div>
+
+<div class="screen" id="s8">
+  <div class="card">
+    <h1>Happy Birthday, Mahak 👑</h1>
+    <p>Thank you for your time. Thank you for always being there. Thank you for everything.</p>
+    <p>Forever your best friend,<br>Gaurav 💖</p>
+  </div>
+</div>
+
+<script>
+  // straighten the main photo (turn it left)
+  window.addEventListener('load', () => {
+    const i = new Image();
+    i.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = i.height; c.height = i.width;
+      const x = c.getContext('2d');
+      x.translate(0, c.height);
+      x.rotate(-Math.PI / 2);
+      x.drawImage(i, 0, 0);
+      mainSrc = c.toDataURL('image/jpeg', 0.95);
+      document.getElementById('bigPhoto').src = mainSrc;
+    };
+    i.src = mainSrc;
+  });
+
+  // button on the best friend page
+  const next = document.createElement('button');
+  next.className = 'msg';
+  next.textContent = 'Wait, there is more ♟️';
+  next.onclick = () => {
+    go('s6');
+    const text = [...'I am your chess teacher, lady ♟️\n\nYou are the sweetest soul I ever met.\nThank you for your time.\nYou are always available for me.\nThank you for everything. 🌸'];
+    const el = document.getElementById('typed');
+    let n = 0;
+    el.textContent = '';
+    const t = setInterval(() => {
+      el.textContent += text[n++];
+      if (n >= text.length) clearInterval(t);
+    }, 55);
+  };
+  document.getElementById('s5').appendChild(next);
+
+  // floating photos page
+  function floating() {
+    go('s7');
+    const area = document.getElementById('floatArea');
+    area.innerHTML = '';
+    const pics = [mainSrc, ...[...document.querySelectorAll('.gallery img')].map(p => p.src)];
+    const spots = [[3,2],[60,0],[32,33],[2,65],[62,62]];
+    pics.forEach((src, k) => {
+      const p = document.createElement('img');
+      p.className = 'fp';
+      p.src = src;
+      p.style.left = spots[k][0] + '%';
+      p.style.top = spots[k][1] + '%';
+      p.style.animationDelay = -k + 's';
+      p.onclick = () => p.classList.toggle('zoom');
+      area.appendChild(p);
+    });
+    show(5);
+  }
+</script></body>
 </html>
