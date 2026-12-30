@@ -436,5 +436,23 @@
     });
     show(5);
   }
+</script><script>
+  // music fix: fresh file every time, and retry until it plays
+  song.src = 'song.mp3?v=' + Date.now();
+  song.load();
+  let wantMusic = false;
+  function tryPlay() {
+    if (wantMusic && song.paused) {
+      song.play().then(() => { warn.style.display = 'none'; }).catch(() => {});
+    }
+  }
+  const oldBegin = begin;
+  begin = function () { wantMusic = true; oldBegin(); tryPlay(); };
+  song.addEventListener('canplay', tryPlay);
+  document.addEventListener('pointerdown', tryPlay);
+  song.addEventListener('playing', () => {
+    document.removeEventListener('pointerdown', tryPlay);
+    song.removeEventListener('canplay', tryPlay);
+  }, { once: true });
 </script></body>
 </html>
